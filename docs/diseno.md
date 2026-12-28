@@ -22,7 +22,7 @@
 3. Git o base de datos: más piezas que mantener para un árbol que cabe en un JSON.
 
 ## Almacenamiento
-Archivos en `data/`. Todo pasa por `src/lib/storage.ts` (leer, escribir, listar, borrar), que es lo que se cambiará por R2.
+Todo (árbol, fotos, copias y sugerencias) pasa por `src/lib/storage.ts`: en R2 si están sus claves y, si no, en la carpeta `data/`.
 Las escrituras se ordenan dentro de un solo proceso; al desplegar en varios hará falta escritura condicional en R2.
 
 ## Aspecto

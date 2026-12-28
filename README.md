@@ -9,6 +9,13 @@ npm run dev            # http://localhost:3000
 `npm test` pasa las pruebas. El árbol, las fotos y las copias están en `data/`, fuera de git.
 Quién puede hacer qué y cómo funcionan las copias: [docs/diseno.md](docs/diseno.md).
 
+## Guardar en Cloudflare R2
+
+1. En Cloudflare, crea un bucket privado en R2 y un token de API con permiso «Object Read & Write» solo para él.
+2. Rellena `R2_BUCKET`, `R2_ACCESS_KEY_ID` y `R2_SECRET_ACCESS_KEY` en `.env`.
+3. `npm run subir-datos` copia lo que haya en `data/`. Se niega si en R2 ya hay un árbol.
+4. Reinicia la web. Sin esas claves, vuelve a usar `data/`.
+
 ## Formato del JSON
 
 Ejemplos inventados en `examples/`: `telleria-ejemplo.json` (18 personas) y `telleria-6-generaciones.json` (196).
