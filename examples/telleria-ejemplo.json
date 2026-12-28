@@ -1,0 +1,25 @@
+{
+  "people": [
+    { "id": "ignacio", "firstName": "Ignacio", "lastName": "Telleria Lasa", "birthDate": "1921-03-14", "deathDate": "1998-11-02", "birthPlace": "Azpeitia", "notes": "Datos inventados para probar la web.", "partners": ["carmen"] },
+    { "id": "carmen", "firstName": "Carmen", "lastName": "Aguirre Odriozola", "birthDate": "1925-07-16", "deathDate": "2011-01-20", "birthPlace": "Zumaia" },
+    { "id": "julian", "firstName": "Julián", "lastName": "Echeverría Goñi", "birthDate": "1919", "deathDate": "1987", "birthPlace": "Tolosa", "partners": ["pilar"] },
+    { "id": "pilar", "firstName": "Pilar", "lastName": "Zabala Iriarte", "birthDate": "1924-10-12", "deathDate": "2009-05", "birthPlace": "Ordizia" },
+
+    { "id": "ana", "firstName": "Ana", "lastName": "Telleria Aguirre", "birthDate": "1948-02-09", "birthPlace": "Azpeitia", "parents": ["ignacio", "carmen"], "partners": ["ramon"] },
+    { "id": "ramon", "firstName": "Ramón", "lastName": "Ibarra Sáez", "birthDate": "1945-06-30", "deathDate": "2019-09-12", "birthPlace": "Bilbao" },
+    { "id": "jose", "firstName": "José", "lastName": "Telleria Aguirre", "birthDate": "1951-03-19", "birthPlace": "Azpeitia", "parents": ["ignacio", "carmen"], "partners": ["maite"] },
+    { "id": "maite", "firstName": "Maite", "lastName": "Echeverría Zabala", "birthDate": "1954-12-01", "birthPlace": "Tolosa", "parents": ["julian", "pilar"] },
+    { "id": "luis", "firstName": "Luis", "lastName": "Echeverría Zabala", "birthDate": "1957-08-25", "birthPlace": "Tolosa", "parents": ["julian", "pilar"] },
+
+    { "id": "elena", "firstName": "Elena", "lastName": "Ibarra Telleria", "birthDate": "1975-04-22", "birthPlace": "Bilbao", "parents": ["ana", "ramon"] },
+    { "id": "mikel", "firstName": "Mikel", "lastName": "Telleria Echeverría", "birthDate": "1979-09-29", "birthPlace": "Donostia", "parents": ["jose", "maite"], "partners": ["laura", "sofia"] },
+    { "id": "laura", "firstName": "Laura", "lastName": "Martín Rey", "birthDate": "1980-01-11", "birthPlace": "Madrid" },
+    { "id": "sofia", "firstName": "Sofía", "lastName": "Urrutia Vidal", "birthDate": "1984-05-06", "birthPlace": "Vitoria" },
+    { "id": "irene", "firstName": "Irene", "lastName": "Telleria Echeverría", "birthDate": "1983-11-17", "birthPlace": "Donostia", "parents": ["jose", "maite"] },
+
+    { "id": "nora", "firstName": "Nora", "lastName": "Ibarra Telleria", "birthDate": "2006-10-03", "birthPlace": "Bilbao", "parents": ["elena"] },
+    { "id": "ander", "firstName": "Ander", "lastName": "Telleria Martín", "birthDate": "2007-02-18", "birthPlace": "Madrid", "parents": ["mikel", "laura"] },
+    { "id": "lucia", "firstName": "Lucía", "lastName": "Telleria Martín", "birthDate": "2010-12-13", "birthPlace": "Madrid", "parents": ["mikel", "laura"] },
+    { "id": "unai", "firstName": "Unai", "lastName": "Telleria Urrutia", "birthDate": "2017-06-08", "birthPlace": "Donostia", "parents": ["mikel", "sofia"] }
+  ]
+}
