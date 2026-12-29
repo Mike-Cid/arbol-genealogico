@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
+import { GET as getHealth } from '@/app/api/health/route';
 import * as storage from '@/lib/storage';
 
 const PAGE_SIZE = 2;
@@ -70,4 +71,15 @@ it('does not mistake a wrong bucket or a wrong key for an empty tree', async () 
   vi.stubEnv('R2_BUCKET', 'bucket');
   vi.stubEnv('R2_ACCESS_KEY_ID', 'wrong');
   await expect(storage.read('tree.json')).rejects.toThrow(/403/);
+});
+
+it('reports in /api/health whether the data can be reached, without saying why not', async () => {
+  const healthy = await getHealth();
+  expect([healthy.status, await healthy.json()]).toEqual([200, { status: 'ok' }]);
+
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+  vi.stubEnv('R2_BUCKET', 'other');
+  const broken = await getHealth();
+  expect([broken.status, await broken.json()]).toEqual([503, { status: 'error' }]);
+  expect(log).toHaveBeenCalledOnce();
 });

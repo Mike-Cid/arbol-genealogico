@@ -9,6 +9,8 @@ npm run dev            # http://localhost:3000
 `npm test` pasa las pruebas. El árbol, las fotos y las copias están en `data/`, fuera de git.
 Quién puede hacer qué y cómo funcionan las copias: [docs/diseno.md](docs/diseno.md).
 
+`/api/health` responde 200 si la web funciona y llega a sus datos, y 503 si no.
+
 ## Guardar en Cloudflare R2
 
 1. En Cloudflare, crea un bucket privado en R2 y un token de API con permiso «Object Read & Write» solo para él.
