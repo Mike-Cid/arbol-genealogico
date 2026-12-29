@@ -64,7 +64,12 @@ async function applyChange(change: (tree: Tree) => Tree | Promise<Tree>, reason:
 
   await backUp(current, reason);
   await writeJson(TREE_KEY, next);
+  // The change is saved by now: reporting a failure here would make people repeat it.
+  await tidyUp(next).catch((error) => console.error('Tidying up failed; the next change will try again.', error));
+}
 
+/** Drops the suggestions and photos that a new tree leaves behind. */
+async function tidyUp(next: Tree) {
   const ids = new Set(next.people.map((person) => person.id));
   const suggestions = await readSuggestions();
   const alive = suggestions.filter((suggestion) => ids.has(suggestion.personId));

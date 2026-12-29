@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -136,4 +136,13 @@ describe('sessions', () => {
     days(31);
     expect(readSession(token)).toBeNull();
   });
+});
+
+it('does not report a failure when the change is saved and only the tidying up fails', async () => {
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+  writeFileSync(path.join(dir, 'suggestions.json'), '{broken');
+  await rename('Guardada');
+  expect((await store.readTree()).people[0].firstName).toBe('Guardada');
+  expect(log).toHaveBeenCalledOnce();
+  log.mockRestore();
 });

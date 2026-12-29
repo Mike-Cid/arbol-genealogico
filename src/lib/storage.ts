@@ -35,8 +35,12 @@ const folder: Storage = {
   remove: (key) => rm(fileFor(key), { force: true }),
 };
 
+const ATTEMPTS = 6;
+const FIRST_WAIT = 200;
+const ATTEMPT_TIMEOUT = 20_000;
+
 /** Sends a signed request to the bucket; a missing object gives null and any other failure throws. */
-async function askR2(method: string, target: string, body?: Buffer | string): Promise<Response | null> {
+async function askR2(method: string, target: string, body?: Buffer | string): Promise<Buffer | null> {
   const { R2_ENDPOINT, R2_BUCKET, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY } = process.env;
   if (!R2_ENDPOINT || !R2_BUCKET) throw new Error('R2_ENDPOINT and R2_BUCKET are needed to use R2');
   const client = new AwsClient({
@@ -44,22 +48,35 @@ async function askR2(method: string, target: string, body?: Buffer | string): Pr
     secretAccessKey: R2_SECRET_ACCESS_KEY!,
     service: 's3',
     region: 'auto',
-    retries: 3,
+    retries: 0, // Its own retries ignore dropped connections.
   });
   const url = `${R2_ENDPOINT.replace(/\/$/, '')}/${R2_BUCKET}${target}`;
-  const response = await client.fetch(url, { method, body: body as BodyInit, cache: 'no-store' });
-  if (response.ok) return response;
-  const reason = await response.text();
-  // A wrong bucket is also a 404, and must not pass for an empty tree.
-  if (response.status === 404 && reason.includes('NoSuchKey')) return null;
-  throw new Error(`R2 answered ${response.status} to ${method} ${target}: ${reason.slice(0, 300)}`);
+
+  // Every request can be safely repeated: writing or removing twice leaves the same result.
+  for (let attempt = 1; ; attempt++) {
+    let problem: Error;
+    try {
+      const signal = AbortSignal.timeout(ATTEMPT_TIMEOUT);
+      const response = await client.fetch(url, { method, body: body as BodyInit, cache: 'no-store', signal });
+      const content = Buffer.from(await response.arrayBuffer());
+      if (response.ok) return content;
+      const reason = content.toString();
+      // A wrong bucket is also a 404, and must not pass for an empty tree.
+      if (response.status === 404 && reason.includes('NoSuchKey')) return null;
+      problem = new Error(`R2 answered ${response.status} to ${method} ${target}: ${reason.slice(0, 300)}`);
+      if (response.status < 500 && response.status !== 429) attempt = ATTEMPTS;
+    } catch (error) {
+      problem = new Error(`R2 could not be reached for ${method} ${target}`, { cause: error });
+    }
+    if (attempt >= ATTEMPTS) throw problem;
+    console.warn(`Attempt ${attempt} failed, trying again.`, problem);
+    // R2 takes one write per second on the same object, so the waits add up to several seconds.
+    await new Promise((resolve) => setTimeout(resolve, FIRST_WAIT * 2 ** (attempt - 1)));
+  }
 }
 
 const r2: Storage = {
-  async read(key) {
-    const response = await askR2('GET', `/${key}`);
-    return response && Buffer.from(await response.arrayBuffer());
-  },
+  read: (key) => askR2('GET', `/${key}`),
   async write(key, content) {
     await askR2('PUT', `/${key}`, content);
   },
@@ -69,7 +86,7 @@ const r2: Storage = {
     do {
       const query = new URLSearchParams({ 'list-type': '2', prefix: `${prefix}/` });
       if (next) query.set('continuation-token', next);
-      const page = await (await askR2('GET', `?${query}`))!.text();
+      const page = (await askR2('GET', `?${query}`))!.toString();
       for (const [, key] of page.matchAll(/<Key>([^<]+)<\/Key>/g)) names.push(key.slice(prefix.length + 1));
       next = /<NextContinuationToken>([^<]+)</.exec(page)?.[1] ?? '';
     } while (next);

@@ -8,10 +8,15 @@ import * as storage from '@/lib/storage';
 const PAGE_SIZE = 2;
 const objects = new Map<string, Buffer>();
 let server: Server;
+/** What goes wrong with the next requests: a status, or a connection that drops. */
+let failures: (number | 'drop')[] = [];
 
 /** The few answers of R2 that the storage relies on. */
 beforeAll(async () => {
   server = createServer(async (request, response) => {
+    const failure = failures.shift();
+    if (failure === 'drop') return request.socket.destroy();
+    if (failure) return response.writeHead(failure).end('<Code>Busy</Code>');
     const url = new URL(request.url!, 'http://localhost');
     const [, bucket, ...rest] = url.pathname.split('/');
     const key = rest.join('/');
@@ -46,6 +51,7 @@ afterAll(() => {
 
 beforeEach(() => {
   objects.clear();
+  failures = [];
   vi.stubEnv('R2_ENDPOINT', `http://localhost:${(server.address() as AddressInfo).port}/`);
   vi.stubEnv('R2_BUCKET', 'bucket');
   vi.stubEnv('R2_ACCESS_KEY_ID', 'key');
@@ -83,3 +89,14 @@ it('reports in /api/health whether the data can be reached, without saying why n
   expect([broken.status, await broken.json()]).toEqual([503, { status: 'error' }]);
   expect(log).toHaveBeenCalledOnce();
 });
+
+it.each([
+  ['a dropped connection', ['drop', 'drop']],
+  ['a busy bucket', [429, 503, 429, 500]],
+] as const)('gets over %s without the caller noticing', async (_, problems) => {
+  failures = [...problems];
+  await storage.write('tree.json', 'saved');
+  failures = [...problems];
+  expect((await storage.read('tree.json'))!.toString()).toBe('saved');
+  expect(failures).toEqual([]);
+}, 15_000);
