@@ -1,6 +1,6 @@
 import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { AwsClient } from 'aws4fetch';
+import { AwsV4Signer } from 'aws4fetch';
 
 /** The only door to stored data. Keys look like "photos/abc". */
 interface Storage {
@@ -43,21 +43,23 @@ const ATTEMPT_TIMEOUT = 20_000;
 async function askR2(method: string, target: string, body?: Buffer | string): Promise<Buffer | null> {
   const { R2_ENDPOINT, R2_BUCKET, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY } = process.env;
   if (!R2_ENDPOINT || !R2_BUCKET) throw new Error('R2_ENDPOINT and R2_BUCKET are needed to use R2');
-  const client = new AwsClient({
+  const signer = {
+    method,
+    url: `${R2_ENDPOINT.replace(/\/$/, '')}/${R2_BUCKET}${target}`,
     accessKeyId: R2_ACCESS_KEY_ID!,
     secretAccessKey: R2_SECRET_ACCESS_KEY!,
     service: 's3',
     region: 'auto',
-    retries: 0, // Its own retries ignore dropped connections.
-  });
-  const url = `${R2_ENDPOINT.replace(/\/$/, '')}/${R2_BUCKET}${target}`;
+  };
 
   // Every request can be safely repeated: writing or removing twice leaves the same result.
   for (let attempt = 1; ; attempt++) {
     let problem: Error;
     try {
       const signal = AbortSignal.timeout(ATTEMPT_TIMEOUT);
-      const response = await client.fetch(url, { method, body: body as BodyInit, cache: 'no-store', signal });
+      const { url, headers } = await new AwsV4Signer(signer).sign();
+      // Never a Request object: Next.js turns its body into a stream without length, which R2 rejects.
+      const response = await fetch(url, { method, headers, body: body as BodyInit, cache: 'no-store', signal });
       const content = Buffer.from(await response.arrayBuffer());
       if (response.ok) return content;
       const reason = content.toString();

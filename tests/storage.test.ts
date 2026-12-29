@@ -31,6 +31,7 @@ beforeAll(async () => {
       return answer(200, page.join('') + (more ? `<NextContinuationToken>${start + PAGE_SIZE}</NextContinuationToken>` : ''));
     }
     if (request.method === 'PUT') {
+      if (!request.headers['content-length']) return answer(411, '<Code>MissingContentLength</Code>');
       const chunks: Buffer[] = [];
       for await (const chunk of request) chunks.push(chunk);
       objects.set(key, Buffer.concat(chunks));
@@ -100,3 +101,12 @@ it.each([
   expect((await storage.read('tree.json'))!.toString()).toBe('saved');
   expect(failures).toEqual([]);
 }, 15_000);
+
+it('hands fetch the whole body, because Next.js drops the length of a Request object', async () => {
+  const fetchSpy = vi.spyOn(globalThis, 'fetch');
+  await storage.write('tree.json', 'content');
+  const [input, init] = fetchSpy.mock.calls[0];
+  expect(input).not.toBeInstanceOf(Request);
+  expect(init?.body).toBe('content');
+  fetchSpy.mockRestore();
+});
