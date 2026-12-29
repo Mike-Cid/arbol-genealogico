@@ -69,7 +69,8 @@ svg.lucide { width: 1.2em; height: 1.2em; stroke-width: 1.75; flex: none; }
 .person-years { font-size: 0.78rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .in-law strong { font-weight: 500; }
 .ex .portrait { filter: grayscale(1); opacity: 0.6; }
-.ex strong, .ex .person-surname { color: var(--ink-soft); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.ex strong, .ex .person-surname { color: var(--ink-soft); }
+.deceased-mark { width: 7px; height: 11px; margin-right: 5px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 
 .branch-toggle {
   position: absolute; display: inline-flex; align-items: center; gap: 3px; min-height: 30px; padding: 0 10px 0 6px;

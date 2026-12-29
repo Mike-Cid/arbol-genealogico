@@ -19,6 +19,7 @@ import { photoUrl } from './api';
 const FIRST_VIEW_SCALE = 0.62;
 const MIN_GLIDE_SCALE = 0.38;
 const MARGIN = 40;
+const IN_LAW_PORTRAIT = 64;
 const BRANCH_COLORS = ['#b3471d', '#1c6a86', '#7a3b88', '#4b7420', '#b02a5b', '#3a55b0'];
 
 interface Props {
@@ -30,6 +31,9 @@ interface Props {
   searched: { id: string } | null;
   onSelect: (id: string | null) => void;
 }
+
+/** Whoever married in has a smaller portrait. */
+const portraitRadius = (isBlood: boolean) => (isBlood ? PORTRAIT : IN_LAW_PORTRAIT) / 2;
 
 const branchStyle = (branch: number | undefined) =>
   (branch === undefined || branch < 0 ? {} : { '--branch': BRANCH_COLORS[branch % BRANCH_COLORS.length] }) as CSSProperties;
@@ -204,6 +208,7 @@ export function TreeCanvas({ tree, selectedId, pickedIds, searched, onSelect }: 
                 key={partnerLine.ids.join('+')}
                 line={partnerLine}
                 isDivorced={divorces.get(partnerLine.ids[0])!.includes(partnerLine.ids[1])}
+                radii={[portraitRadius(blood.has(partnerLine.ids[0])), portraitRadius(blood.has(partnerLine.ids[1]))]}
                 isBloodFirst={blood.has(partnerLine.ids[0])}
                 className={dimmed(...partnerLine.ids)}
               />
@@ -256,9 +261,17 @@ export function TreeCanvas({ tree, selectedId, pickedIds, searched, onSelect }: 
                   </span>
                   {isPicked && <Check className="picked-mark" aria-hidden />}
                 </span>
-                <strong>{person.firstName}</strong>
+                <strong>
+                  {person.deathDate && (
+                    <svg className="deceased-mark" viewBox="0 0 8 12" role="img" aria-label="Fallecimiento">
+                      <path d="M4 1v10M1 4h6" />
+                    </svg>
+                  )}
+                  {person.firstName}
+                </strong>
                 <span className="person-surname">{person.lastName}</span>
-                <span className="person-years">{isEx ? 'Divorcio' : lifespan(person)}</span>
+                {person.deathDate && <span className="person-years">{lifespan(person)}</span>}
+                {isEx && <span className="person-years">Divorcio</span>}
               </button>
             );
           })}
@@ -313,16 +326,19 @@ export function TreeCanvas({ tree, selectedId, pickedIds, searched, onSelect }: 
 interface PartnerMarkProps {
   line: PartnerLine;
   isDivorced: boolean;
+  /** How far each portrait reaches, so that the line ends at its edge. */
+  radii: [number, number];
   isBloodFirst: boolean;
   className: string;
 }
 
 /** The line between two partners; a divorce is dotted and crossed twice, as genealogists draw it. */
-function PartnerMark({ line: { from, to }, isDivorced, isBloodFirst, className }: PartnerMarkProps) {
-  const crossX = (from.x + to.x) / 2 + Math.sign(to.x - from.x) * (isBloodFirst ? 14 : -14);
+function PartnerMark({ line: { from, to }, isDivorced, radii, isBloodFirst, className }: PartnerMarkProps) {
+  const direction = Math.sign(to.x - from.x);
+  const crossX = (from.x + to.x) / 2 + direction * (isBloodFirst ? 14 : -14);
   return (
     <g className={(isDivorced ? 'divorced' : '') + className}>
-      <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} />
+      <line x1={from.x + direction * radii[0]} y1={from.y} x2={to.x - direction * radii[1]} y2={to.y} />
       {isDivorced && [-3, 3].map((offset) => (
         <line key={offset} x1={crossX + offset - 4} y1={from.y + 9} x2={crossX + offset + 4} y2={from.y - 9} />
       ))}
