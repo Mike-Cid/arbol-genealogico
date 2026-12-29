@@ -20,6 +20,8 @@ const FIRST_VIEW_SCALE = 0.62;
 const MIN_GLIDE_SCALE = 0.38;
 const MARGIN = 40;
 const IN_LAW_PORTRAIT = 64;
+/** Room for the two strokes of a divorce above the line to the children. */
+const CROSS_GAP = 16;
 const BRANCH_COLORS = ['#b3471d', '#1c6a86', '#7a3b88', '#4b7420', '#b02a5b', '#3a55b0'];
 
 interface Props {
@@ -209,16 +211,17 @@ export function TreeCanvas({ tree, selectedId, pickedIds, searched, onSelect }: 
                 line={partnerLine}
                 isDivorced={divorces.get(partnerLine.ids[0])!.includes(partnerLine.ids[1])}
                 radii={[portraitRadius(blood.has(partnerLine.ids[0])), portraitRadius(blood.has(partnerLine.ids[1]))]}
-                isBloodFirst={blood.has(partnerLine.ids[0])}
+                stemX={layout.stems.find(({ parents }) => partnerLine.ids.every((id) => parents.includes(id)))?.x}
                 className={dimmed(...partnerLine.ids)}
               />
             ))}
-            {layout.stems.map(({ parents, path }) => {
+            {layout.stems.map(({ parents, x, top, bottom }) => {
+              const isDivorced = divorces.get(parents[0])!.includes(parents[1]);
               const relative = parents.find((id) => blood.has(id));
               return (
                 <path
-                  key={path}
-                  d={path}
+                  key={parents.join('+')}
+                  d={`M${x} ${top + (isDivorced ? CROSS_GAP : 0)}V${bottom}`}
                   pathLength={1}
                   className={(relative ? 'blood' : '') + dimmed(...parents)}
                   style={branchStyle(blood.get(relative ?? ''))}
@@ -239,6 +242,7 @@ export function TreeCanvas({ tree, selectedId, pickedIds, searched, onSelect }: 
             const { x, y } = layout.positions.get(person.id)!;
             const isBlood = blood.has(person.id);
             const isEx = !isBlood && person.divorced.length > 0 && person.divorced.length === person.partners.length;
+            const note = person.divorced.length ? 'Divorcio' : person.deathDate && lifespan(person);
             const isPicked = pickedIds?.includes(person.id) ?? false;
             const portrait = person.photos.find((hash) => !shared.has(hash));
             return (
@@ -270,8 +274,7 @@ export function TreeCanvas({ tree, selectedId, pickedIds, searched, onSelect }: 
                   {person.firstName}
                 </strong>
                 <span className="person-surname">{person.lastName}</span>
-                {person.deathDate && <span className="person-years">{lifespan(person)}</span>}
-                {isEx && <span className="person-years">Divorcio</span>}
+                {note && <span className="person-note">{note}</span>}
               </button>
             );
           })}
@@ -328,17 +331,19 @@ interface PartnerMarkProps {
   isDivorced: boolean;
   /** How far each portrait reaches, so that the line ends at its edge. */
   radii: [number, number];
-  isBloodFirst: boolean;
+  /** Where the line to their children starts, if they have any. */
+  stemX?: number;
   className: string;
 }
 
 /** The line between two partners; a divorce is dotted and crossed twice, as genealogists draw it. */
-function PartnerMark({ line: { from, to }, isDivorced, radii, isBloodFirst, className }: PartnerMarkProps) {
+function PartnerMark({ line: { from, to }, isDivorced, radii, stemX, className }: PartnerMarkProps) {
   const direction = Math.sign(to.x - from.x);
-  const crossX = (from.x + to.x) / 2 + direction * (isBloodFirst ? 14 : -14);
+  const [startX, endX] = [from.x + direction * radii[0], to.x - direction * radii[1]];
+  const crossX = stemX ?? (startX + endX) / 2;
   return (
     <g className={(isDivorced ? 'divorced' : '') + className}>
-      <line x1={from.x + direction * radii[0]} y1={from.y} x2={to.x - direction * radii[1]} y2={to.y} />
+      <line x1={startX} y1={from.y} x2={endX} y2={to.y} />
       {isDivorced && [-3, 3].map((offset) => (
         <line key={offset} x1={crossX + offset - 4} y1={from.y + 9} x2={crossX + offset + 4} y2={from.y - 9} />
       ))}

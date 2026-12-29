@@ -35,7 +35,7 @@ Retratos redondos sobre fondo claro, unidos por ramas curvas.
 
 ## Parejas y divorcios
 Una pareja se añade desde la ficha de la persona con la que está. Al añadir a un hijo, elegir a uno de los padres pone también a su pareja; si no tiene, al guardar se ofrece añadirla. En esa misma ficha se marca o se deshace el divorcio.
-Línea de puntos con doble barra, y «Divorcio» bajo el nombre de quien entró por matrimonio. Una expareja sin hijos en común deja de dibujarse cuando hay una pareja nueva; su ficha sigue existiendo.
+Línea de puntos con doble barra, y «Divorcio» bajo el nombre de los dos, en lugar de las fechas. Una expareja sin hijos en común deja de dibujarse cuando hay una pareja nueva; su ficha sigue existiendo.
 
 ## Fotos
 Al añadir una foto se elige «Solo» esa persona o «Añadir personas»: la vista se acerca a su familia y se toca en el árbol a todos los que salen. Después se encuadra. Se guarda lo encuadrado, no el original.

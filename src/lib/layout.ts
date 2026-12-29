@@ -11,7 +11,7 @@ const GENERATION_GAP = 104;
 export interface Point { x: number; y: number }
 export interface PartnerLine { ids: [string, string]; from: Point; to: Point }
 /** The stretch a couple's children share, before it splits into one line for each. */
-export interface Stem { parents: string[]; path: string }
+export interface Stem { parents: string[]; x: number; top: number; bottom: number }
 export interface ChildLine { parents: string[]; child: string; path: string }
 export interface TreeLayout {
   positions: Map<string, Point>;
@@ -175,7 +175,7 @@ export function layoutTree(groups: Group[]): TreeLayout {
   }
 
   const people = placed.flatMap(({ members }) => members);
-  const stems = new Map(people.flatMap(({ parents }) => stem(parents, positions) ?? []).map((line) => [line.path, line]));
+  const stems = new Map(people.flatMap(({ parents }) => stem(parents, positions) ?? []).map((line) => [line.parents.toSorted().join('+'), line]));
   return {
     positions,
     partnerLines: people.flatMap((person) => partnerLines(person, positions)),
@@ -208,7 +208,7 @@ function stem(parents: string[], positions: Map<string, Point>): Stem | null {
   const [first, second] = parents.flatMap((id) => positions.get(id) ?? []);
   // Only partners side by side leave a gap to come down through.
   if (!split || !second || Math.abs(first.x - second.x) > NODE.width) return null;
-  return { parents, path: `M${split.x} ${first.y + PORTRAIT / 2}V${split.y}` };
+  return { parents, x: split.x, top: first.y + PORTRAIT / 2, bottom: split.y };
 }
 
 function childLine({ id, parents }: Person, positions: Map<string, Point>): ChildLine | null {
