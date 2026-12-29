@@ -132,6 +132,7 @@ svg.lucide { width: 1.2em; height: 1.2em; stroke-width: 1.75; flex: none; }
 
 .photo-main { display: block; width: 100%; padding: 8px; border: 0; border-radius: 3px; background: var(--print); box-shadow: 0 6px 16px -6px rgb(5 25 22 / 0.45); cursor: zoom-in; }
 .photo-main img { display: block; width: 100%; max-height: 400px; object-fit: contain; }
+.photo-portrait { width: 100%; justify-content: center; margin-top: 12px; }
 .photo-strip { display: flex; gap: 8px; margin-top: 12px; padding: 3px; overflow-x: auto; }
 .photo-strip button { flex: none; width: 60px; height: 60px; padding: 3px; border: 0; border-radius: 3px; background: var(--print); }
 .photo-strip button[aria-pressed='true'] { background: var(--accent); }

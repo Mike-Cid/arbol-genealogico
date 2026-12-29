@@ -12,7 +12,7 @@ import type { Group } from '@/lib/branches';
 import { lifespan } from '@/lib/dates';
 import { NODE, PORTRAIT, layoutTree } from '@/lib/layout';
 import type { PartnerLine } from '@/lib/layout';
-import { bloodBranches, childrenOf, directLine, peopleToDraw, sharedPhotos } from '@/lib/relatives';
+import { bloodBranches, childrenOf, directLine, peopleToDraw, portraitOf, sharedPhotos } from '@/lib/relatives';
 import type { Tree } from '@/lib/tree';
 import { photoUrl } from './api';
 
@@ -244,7 +244,7 @@ export function TreeCanvas({ tree, selectedId, pickedIds, searched, onSelect }: 
             const isEx = !isBlood && person.divorced.length > 0 && person.divorced.length === person.partners.length;
             const note = person.divorced.length ? 'Divorcio' : person.deathDate && lifespan(person);
             const isPicked = pickedIds?.includes(person.id) ?? false;
-            const portrait = person.photos.find((hash) => !shared.has(hash));
+            const portrait = portraitOf(person, shared);
             return (
               <button
                 key={person.id}

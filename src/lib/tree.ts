@@ -51,6 +51,8 @@ const treeSchema = z.object({
         id: z.string().min(1).max(80),
         ...personFields,
         photos: z.array(z.string().regex(/^[0-9a-f]{64}$/, 'foto no válida')).default([]),
+        /** The photo chosen for the tree, if any; always one of photos. */
+        portrait: z.string().default(''),
       }),
     )
     .max(5000),
@@ -116,6 +118,7 @@ export function normalizeTree(tree: Tree): Tree {
       partners: [...partners.get(person.id)!],
       divorced: [...divorced.get(person.id)!],
       photos: [...new Set(person.photos)],
+      portrait: person.photos.includes(person.portrait) ? person.portrait : '',
     })),
   };
 }
@@ -146,7 +149,7 @@ export function addPerson(tree: Tree, id: string, { children, ...data }: NewPers
   const people = tree.people.map((person) =>
     children.includes(person.id) ? { ...person, parents: [...person.parents, id] } : person,
   );
-  return normalizeTree({ ...tree, people: [...people, { ...data, id, photos: [] }] });
+  return normalizeTree({ ...tree, people: [...people, { ...data, id, photos: [], portrait: '' }] });
 }
 
 export function updatePerson(tree: Tree, id: string, patch: PersonPatch): Tree {
@@ -184,6 +187,12 @@ export function addPhoto(tree: Tree, ids: string[], hash: string): Tree {
   const people = tree.people.map((person) =>
     ids.includes(person.id) ? { ...person, photos: [...person.photos, hash] } : person,
   );
+  return normalizeTree({ ...tree, people });
+}
+
+export function setPortrait(tree: Tree, id: string, hash: string): Tree {
+  if (!findPerson(tree, id).photos.includes(hash)) throw new TreeError('Esa foto ya no está en la ficha.');
+  const people = tree.people.map((person) => (person.id === id ? { ...person, portrait: hash } : person));
   return normalizeTree({ ...tree, people });
 }
 

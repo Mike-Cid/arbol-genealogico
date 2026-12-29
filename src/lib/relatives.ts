@@ -101,10 +101,15 @@ export function peopleToDraw(tree: Tree): Person[] {
   return people.filter(({ id }) => after.has(id) || !before.has(id));
 }
 
-/** Photos that show several people, which therefore do not work as anyone's portrait. */
+/** Photos that show several people, which therefore are nobody's portrait unless someone chooses them. */
 export function sharedPhotos(tree: Tree): Set<string> {
   const seen = new Set<string>();
   const shared = new Set<string>();
   for (const hash of tree.people.flatMap(({ photos }) => photos)) (seen.has(hash) ? shared : seen).add(hash);
   return shared;
+}
+
+/** The photo that stands for a person in the tree: the chosen one or, if none, the first where they are alone. */
+export function portraitOf(person: Person, shared: Set<string>): string | undefined {
+  return person.portrait || person.photos.find((hash) => !shared.has(hash));
 }

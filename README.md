@@ -37,4 +37,5 @@ Ejemplos inventados en `examples/`: `telleria-ejemplo.json` (18 personas) y `tel
 - `parents` admite dos personas. Dos personas con un hijo en común quedan como pareja.
 - `divorced` lista las parejas de las que esa persona se divorció; deben estar también en `partners`.
 - `founder` (al lado de `people`) es de quién se cuenta la familia de sangre. Si falta, se toma a quien más descendientes tiene.
+- `portrait` es la huella de la foto de perfil elegida; vacío, se usa la primera en la que sale solo.
 - `photos` contiene las huellas de fotos ya subidas. El JSON no lleva las imágenes dentro.

@@ -1,8 +1,8 @@
 'use client';
 
-import { ImagePlus, Trash2, UsersRound } from 'lucide-react';
+import { CircleUserRound, ImagePlus, Trash2, UsersRound } from 'lucide-react';
 import { useState } from 'react';
-import { fullName } from '@/lib/relatives';
+import { fullName, portraitOf, sharedPhotos } from '@/lib/relatives';
 import type { Person, Tree } from '@/lib/tree';
 import { callApi, photoUrl } from './api';
 import { ConfirmButton } from './ConfirmButton';
@@ -24,7 +24,8 @@ export function Photos({ tree, person, canEdit, onPickPeople }: Props) {
   const [isEnlarged, setIsEnlarged] = useState(false);
   const { run, error, isBusy } = useAction();
   const { photos } = person;
-  const current = photos.includes(chosen) ? chosen : photos[0];
+  const portrait = portraitOf(person, sharedPhotos(tree));
+  const current = photos.includes(chosen) ? chosen : (portrait ?? photos[0]);
   const others = tree.people.filter(({ id, photos: theirs }) => current && id !== person.id && theirs.includes(current));
 
   return (
@@ -37,6 +38,20 @@ export function Photos({ tree, person, canEdit, onPickPeople }: Props) {
       {current && isEnlarged && (
         <PhotoViewer tree={tree} photos={photos} current={current} onChange={setChosen} onClose={() => setIsEnlarged(false)} />
       )}
+      {canEdit && current && current !== portrait && (
+        <button
+          type="button"
+          className="button photo-portrait"
+          disabled={isBusy}
+          onClick={() => {
+            setChosen(current); // Stays on this photo while the tree reloads.
+            run(() => callApi(`people/${person.id}/photos/${current}`, 'PATCH'));
+          }}
+        >
+          <CircleUserRound aria-hidden /> Establecer como foto de perfil
+        </button>
+      )}
+      {photos.length > 1 && current === portrait && <p className="hint">Foto de perfil</p>}
       {others.length > 0 && <p className="hint">Con {others.map(({ firstName }) => firstName).join(', ')}</p>}
       {photos.length > 1 && (
         <div className="photo-strip">

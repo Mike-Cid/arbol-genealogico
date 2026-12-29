@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { formatDate, fromInputDate, isPartialDate, lifespan, toInputDate } from '@/lib/dates';
 import { groupFamily, initiallyClosed, openFor, visibleGroups } from '@/lib/branches';
 import { NODE, layoutTree } from '@/lib/layout';
-import { bloodBranches, directLine, peopleToDraw } from '@/lib/relatives';
+import { bloodBranches, directLine, peopleToDraw, portraitOf, sharedPhotos } from '@/lib/relatives';
 import type { Tree } from '@/lib/tree';
-import { addPerson, findPerson, newPersonSchema, parseTree, removePerson, updatePerson } from '@/lib/tree';
+import { addPerson, findPerson, newPersonSchema, parseTree, removePerson, updatePerson, addPhoto, removePhoto, setPortrait } from '@/lib/tree';
 
 const example = () => parseTree(JSON.parse(readFileSync('examples/telleria-ejemplo.json', 'utf8')));
 const minimal = (people: object[]) => parseTree({ people });
@@ -205,4 +205,21 @@ describe('dates', () => {
     expect(formatDate('1921-03')).toBe('marzo de 1921');
     expect(lifespan({ birthDate: '1921-03-04', deathDate: '1998' })).toBe('1921 – 1998');
   });
+});
+
+it('uses the chosen photo as portrait, even a shared one, and forgets it when it is removed', () => {
+  const [first, second, group] = ['a', 'b', 'c'].map((letter) => letter.repeat(64));
+  let tree = parseTree({ people: [{ id: 'x', firstName: 'Ana' }, { id: 'y', firstName: 'Blas' }] });
+  for (const hash of [first, second]) tree = addPhoto(tree, ['x'], hash);
+  tree = addPhoto(tree, ['x', 'y'], group);
+  const portraits = () => tree.people.map((person) => portraitOf(person, sharedPhotos(tree)));
+
+  expect(portraits()).toEqual([first, undefined]);
+  tree = setPortrait(tree, 'x', second);
+  expect(portraits()).toEqual([second, undefined]);
+  tree = setPortrait(tree, 'x', group);
+  expect(portraits()).toEqual([group, undefined]);
+  tree = removePhoto(tree, 'x', group);
+  expect(portraits()).toEqual([first, group]);
+  expect(() => setPortrait(tree, 'x', group)).toThrow(/ya no está/);
 });
