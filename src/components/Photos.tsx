@@ -2,7 +2,7 @@
 
 import { CircleUserRound, ImagePlus, Trash2, UsersRound } from 'lucide-react';
 import { useState } from 'react';
-import { fullName, portraitOf, sharedPhotos } from '@/lib/relatives';
+import { fullName, photosByPeople, portraitOf, sharedPhotos } from '@/lib/relatives';
 import type { Person, Tree } from '@/lib/tree';
 import { callApi, photoUrl } from './api';
 import { ConfirmButton } from './ConfirmButton';
@@ -23,7 +23,7 @@ export function Photos({ tree, person, canEdit, onPickPeople }: Props) {
   const [isAdding, setIsAdding] = useState(false);
   const [isEnlarged, setIsEnlarged] = useState(false);
   const { run, error, isBusy } = useAction();
-  const { photos } = person;
+  const photos = photosByPeople(tree, person);
   const portrait = portraitOf(person, sharedPhotos(tree));
   const current = photos.includes(chosen) ? chosen : (portrait ?? photos[0]);
   const others = tree.people.filter(({ id, photos: theirs }) => current && id !== person.id && theirs.includes(current));

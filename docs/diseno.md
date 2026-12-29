@@ -39,5 +39,6 @@ Línea de puntos con doble barra, y «Divorcio» bajo el nombre de los dos, en l
 
 ## Fotos
 Al añadir una foto se elige «Solo» esa persona o «Añadir personas»: la vista se acerca a su familia y se toca en el árbol a todos los que salen. Después se encuadra. Se guarda lo encuadrado, no el original.
+En la ficha van primero las fotos en las que sale solo y después de menos a más personas.
 Al tocar una foto se abre a pantalla completa, con los nombres de quienes salen; se amplía, se recorre y se pasa a la siguiente.
 El retrato del árbol es la foto elegida con «Establecer como foto de perfil» o, si no se ha elegido, la primera en la que sale solo. Una foto de varios aparece en la ficha de todos y solo es retrato si alguien la elige.

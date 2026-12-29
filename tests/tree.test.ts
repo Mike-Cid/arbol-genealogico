@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { formatDate, fromInputDate, isPartialDate, lifespan, toInputDate } from '@/lib/dates';
 import { groupFamily, initiallyClosed, openFor, visibleGroups } from '@/lib/branches';
 import { NODE, layoutTree } from '@/lib/layout';
-import { bloodBranches, directLine, peopleToDraw, portraitOf, sharedPhotos } from '@/lib/relatives';
+import { bloodBranches, directLine, peopleToDraw, photosByPeople, portraitOf, sharedPhotos } from '@/lib/relatives';
 import type { Tree } from '@/lib/tree';
 import { addPerson, findPerson, newPersonSchema, parseTree, removePerson, updatePerson, addPhoto, removePhoto, setPortrait } from '@/lib/tree';
 
@@ -222,4 +222,14 @@ it('uses the chosen photo as portrait, even a shared one, and forgets it when it
   tree = removePhoto(tree, 'x', group);
   expect(portraits()).toEqual([first, group]);
   expect(() => setPortrait(tree, 'x', group)).toThrow(/ya no está/);
+});
+
+it('orders photos from alone to the most people, keeping the order they were added in', () => {
+  const [three, alone, two, aloneToo] = ['a', 'b', 'c', 'd'].map((letter) => letter.repeat(64));
+  let tree = parseTree({ people: ['x', 'y', 'z'].map((id) => ({ id, firstName: id })) });
+  tree = addPhoto(tree, ['x', 'y', 'z'], three);
+  tree = addPhoto(tree, ['x'], alone);
+  tree = addPhoto(tree, ['x', 'y'], two);
+  tree = addPhoto(tree, ['x'], aloneToo);
+  expect(photosByPeople(tree, findPerson(tree, 'x'))).toEqual([alone, aloneToo, two, three]);
 });

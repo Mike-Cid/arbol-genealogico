@@ -109,6 +109,12 @@ export function sharedPhotos(tree: Tree): Set<string> {
   return shared;
 }
 
+/** A person's photos, from those where they are alone to those with the most people. */
+export function photosByPeople(tree: Tree, person: Person): string[] {
+  const peopleIn = (hash: string) => tree.people.filter(({ photos }) => photos.includes(hash)).length;
+  return person.photos.toSorted((a, b) => peopleIn(a) - peopleIn(b));
+}
+
 /** The photo that stands for a person in the tree: the chosen one or, if none, the first where they are alone. */
 export function portraitOf(person: Person, shared: Set<string>): string | undefined {
   return person.portrait || person.photos.find((hash) => !shared.has(hash));
