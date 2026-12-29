@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isPartialDate } from './dates';
 import { fullName, guessFounder } from './relatives';
 
 const MAX_PARENTS = 2;
@@ -6,16 +7,9 @@ const MAX_PARENTS = 2;
 /** An error whose message is written for the person using the page. */
 export class TreeError extends Error {}
 
-function isRealPartialDate(value: string): boolean {
-  if (!/^\d{4}(-\d{2}(-\d{2})?)?$/.test(value)) return false;
-  const [year, month = '01', day = '01'] = value.split('-');
-  const date = new Date(`${year}-${month}-${day}T00:00:00Z`);
-  return !Number.isNaN(date.getTime()) && date.getUTCDate() === Number(day);
-}
-
 const partialDate = z
   .string()
-  .refine((value) => value === '' || isRealPartialDate(value), 'fecha no válida (usa AAAA, AAAA-MM o AAAA-MM-DD)');
+  .refine((value) => value === '' || isPartialDate(value), 'fecha no válida (usa AAAA, AAAA-MM o AAAA-MM-DD)');
 
 const idList = z.array(z.string().min(1)).max(50);
 

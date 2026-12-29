@@ -3,9 +3,10 @@
 import { Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { fromInputDate, lifespan, toInputDate } from '@/lib/dates';
+import { fromInputDate, lifespan } from '@/lib/dates';
 import { currentPartners, fullName, searchPeople } from '@/lib/relatives';
 import type { Person, PersonPatch } from '@/lib/tree';
+import { DateField } from './DateField';
 
 /** Partners are not part of the form: they are added from the page of the person they are with. */
 export type PersonDraft = Required<Omit<PersonPatch, 'partners' | 'divorced'>>;
@@ -74,16 +75,10 @@ export function PersonForm({ initial, parentOptions, childName, submitLabel, ask
         </label>
       )}
       <div className="form-pair">
-        <label>
-          Nacimiento
-          <input name="birthDate" defaultValue={toInputDate(initial.birthDate)} placeholder="14/03/1921" autoComplete="off" />
-        </label>
-        <label>
-          Fallecimiento
-          <input name="deathDate" defaultValue={toInputDate(initial.deathDate)} placeholder="Si procede" autoComplete="off" />
-        </label>
+        <DateField name="birthDate" label="Nacimiento" initial={initial.birthDate} />
+        <DateField name="deathDate" label="Fallecimiento" initial={initial.deathDate} />
       </div>
-      <p className="hint">Si no sabes la fecha exacta, basta con el año.</p>
+      <p className="hint">Día/mes/año. Si no sabes la fecha exacta, basta con el año.</p>
       <label>
         Lugar de nacimiento
         <input name="birthPlace" defaultValue={initial.birthPlace} maxLength={120} autoComplete="off" />

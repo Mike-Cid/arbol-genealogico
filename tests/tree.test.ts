@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { formatDate, fromInputDate, lifespan, toInputDate } from '@/lib/dates';
+import { formatDate, fromInputDate, isPartialDate, lifespan, toInputDate } from '@/lib/dates';
 import { groupFamily, initiallyClosed, openFor, visibleGroups } from '@/lib/branches';
 import { NODE, layoutTree } from '@/lib/layout';
 import { bloodBranches, directLine, peopleToDraw } from '@/lib/relatives';
@@ -195,7 +195,11 @@ describe('layout', () => {
 describe('dates', () => {
   it('converts between typed and stored dates', () => {
     expect(fromInputDate('4/3/1921')).toBe('1921-03-04');
+    expect(fromInputDate('04031921')).toBe('1921-03-04');
     expect(fromInputDate('1921')).toBe('1921');
+    expect(isPartialDate(fromInputDate('29/2/2024'))).toBe(true);
+    expect(isPartialDate(fromInputDate('29/2/2023'))).toBe(false);
+    expect(isPartialDate(fromInputDate('3/14/1921'))).toBe(false);
     expect(fromInputDate('')).toBe('');
     expect(toInputDate('1921-03-04')).toBe('04/03/1921');
     expect(formatDate('1921-03')).toBe('marzo de 1921');

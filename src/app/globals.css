@@ -176,6 +176,18 @@ label.button input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .result:hover { background: #dbe8e0; }
 .result span { margin-left: auto; color: var(--ink-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .form-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.date-field { position: relative; min-width: 0; }
+.form .date-field input { padding-right: 44px; font-variant-numeric: tabular-nums; }
+.date-field .icon-button { position: absolute; right: 0; bottom: 0; }
+.calendar { order: 1; grid-column: 1 / -1; padding: 8px; border: 1px solid #8aa399; border-radius: 8px; }
+.calendar-header { display: grid; grid-template-columns: 44px 1fr 72px 44px; gap: 4px; }
+.calendar-header select { text-transform: capitalize; }
+.calendar-days { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 6px; text-align: center; font-variant-numeric: tabular-nums; }
+.calendar-days span { padding: 4px 0; color: var(--ink-soft); font-size: 0.85rem; }
+.calendar-days button { height: 42px; border: 0; border-radius: 8px; background: none; }
+.calendar-days button:hover { background: #dbe8e0; }
+.calendar-days button[aria-pressed='true'] { background: var(--green); color: #fff; }
+.calendar-days button:disabled { opacity: 0.4; }
 .form fieldset { display: grid; justify-items: start; gap: 6px; min-width: 0; padding: 0; border: 0; }
 .form legend { margin-bottom: 5px; font-size: 0.92rem; font-weight: 600; }
 .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 12px; border: 0; border-radius: 20px; background: #d3e3da; text-align: left; }
